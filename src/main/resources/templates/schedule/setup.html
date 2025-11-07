@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/dashboard-layout :: dashboardLayout(
+                pageTitle='Pengaturan Jadwal - VetCare',
+                sidebarFragment=~{fragments/sidebar-vet :: vetSidebar},
+                pageContent=~{:: #content},
+                pageSpecificStyles=~{:: #page-styles},
+                pageSpecificScripts=~{:: #page-scripts}
+              )}"
+>
+  <th:block id="page-styles"> </th:block>
+
+  <div id="content">
+    <div class="schedule-setup-dashboard">
+      <div class="schedule-setup-container">
+        <div class="pet-welcome-card">
+          <div class="pet-welcome-header">
+            <div>
+              <h1 class="pet-welcome-title">Pengaturan Jadwal Mingguan</h1>
+              <p class="pet-welcome-subtitle">
+                Atur jam kerja Anda untuk setiap hari dalam seminggu
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div th:if="${successMessage}" class="schedule-success-message">
+          <svg class="schedule-success-icon" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+          </svg>
+          <span th:text="${successMessage}"></span>
+        </div>
+        
+        <div th:if="${errorMessage}" class="schedule-error-message">
+          <svg class="schedule-error-icon" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+          </svg>
+          <span th:text="${errorMessage}"></span>
+        </div>
+
+        <div class="schedule-grid-container">
+        
+        <div class="schedule-day-card">
+            <div class="schedule-day-header">
+                <h3 class="schedule-day-title">Senin</h3>
+            </div>
+            <div class="schedule-day-content">
+                <form method="post" action="/schedule/setup" class="schedule-form">
+                    <div class="schedule-form-check">
+                        <th:block th:with="mondaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 1] : null}">
+                            <input type="checkbox" name="isActive" value="true" id="monday-active" class="schedule-form-checkbox"
+                                   th:checked="${mondaySchedule != null and !mondaySchedule.empty and mondaySchedule[0].isActive}">
+                            <label for="monday-active" class="schedule-form-check-label">Bekerja di hari Senin</label>
+                        </th:block>
+                    </div>
+                    
+                    <div class="schedule-time-inputs">
+                        <div class="schedule-time-group">
+                            <label for="monday-start" class="schedule-time-label">Waktu Mulai</label>
+                            <th:block th:with="mondaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 1] : null}">
+                                <input type="time" name="startTime" id="monday-start" class="schedule-time-input"
+                                       th:value="${mondaySchedule != null and !mondaySchedule.empty and mondaySchedule[0].startTime != null ? mondaySchedule[0].startTime : '08:00'}">
+                            </th:block>
+                        </div>
+                        <div class="schedule-time-group">
+                            <label for="monday-end" class="schedule-time-label">Waktu Selesai</label>
+                            <th:block th:with="mondaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 1] : null}">
+                                <input type="time" name="endTime" id="monday-end" class="schedule-time-input"
+                                       th:value="${mondaySchedule != null and !mondaySchedule.empty and mondaySchedule[0].endTime != null ? mondaySchedule[0].endTime : '17:00'}">
+                            </th:block>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="schedule-btn-primary">
+                        <svg class="schedule-btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Simpan Senin
+                    </button>
+                    <input type="hidden" name="dayOfWeek" value="1">
+                </form>
+                
+                <div class="schedule-existing-info">
+                    <th:block th:with="mondaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 1] : null}">
+                        <th:block th:if="${mondaySchedule != null and !mondaySchedule.empty}">
+                            <th:block th:each="schedule : ${mondaySchedule}">
+                                <p class="schedule-existing-title">Jadwal saat ini:</p>
+                                <p th:if="${schedule.isActive}" class="schedule-existing-time schedule-status-active">
+                                   <span th:text="${schedule.startTime}">08:00</span> - <span th:text="${schedule.endTime}">17:00</span>
+                                </p>
+                                <p th:unless="${schedule.isActive}" class="schedule-existing-inactive schedule-status-inactive">Tidak bekerja</p>
+                            </th:block>
+                        </th:block>
+                        <div th:if="${mondaySchedule == null or mondaySchedule.empty}">
+                            <p class="schedule-existing-title">Jadwal saat ini:</p>
+                            <p class="schedule-existing-none schedule-status-none">Belum diatur</p>
+                        </div>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+
+        <div class="schedule-day-card">
+            <div class="schedule-day-header">
+                <h3 class="schedule-day-title">Selasa</h3>
+            </div>
+            <div class="schedule-day-content">
+                <form method="post" action="/schedule/setup" class="schedule-form">
+                    <div class="schedule-form-check">
+                        <th:block th:with="tuesdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 2] : null}">
+                            <input type="checkbox" name="isActive" value="true" id="tuesday-active" class="schedule-form-checkbox"
+                                   th:checked="${tuesdaySchedule != null and !tuesdaySchedule.empty and tuesdaySchedule[0].isActive}">
+                            <label for="tuesday-active" class="schedule-form-check-label">Bekerja di hari Selasa</label>
+                        </th:block>
+                    </div>
+                    
+                    <div class="schedule-time-inputs">
+                        <div class="schedule-time-group">
+                            <label for="tuesday-start" class="schedule-time-label">Waktu Mulai</label>
+                            <th:block th:with="tuesdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 2] : null}">
+                                <input type="time" name="startTime" id="tuesday-start" class="schedule-time-input"
+                                       th:value="${tuesdaySchedule != null and !tuesdaySchedule.empty and tuesdaySchedule[0].startTime != null ? tuesdaySchedule[0].startTime : '08:00'}">
+                            </th:block>
+                        </div>
+                        <div class="schedule-time-group">
+                            <label for="tuesday-end" class="schedule-time-label">Waktu Selesai</label>
+                            <th:block th:with="tuesdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 2] : null}">
+                                <input type="time" name="endTime" id="tuesday-end" class="schedule-time-input"
+                                       th:value="${tuesdaySchedule != null and !tuesdaySchedule.empty and tuesdaySchedule[0].endTime != null ? tuesdaySchedule[0].endTime : '17:00'}">
+                            </th:block>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="schedule-btn-primary">
+                        <svg class="schedule-btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Simpan Selasa
+                    </button>
+
+                    <input type="hidden" name="dayOfWeek" value="2">
+                </form>
+                
+                <div class="schedule-existing-info">
+                    <th:block th:with="tuesdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 2] : null}">
+                        <th:block th:if="${tuesdaySchedule != null and !tuesdaySchedule.empty}">
+                            <th:block th:each="schedule : ${tuesdaySchedule}">
+                                <p class="schedule-existing-title">Jadwal saat ini:</p>
+                                <p th:if="${schedule.isActive}" class="schedule-existing-time schedule-status-active">
+                                   <span th:text="${schedule.startTime}">08:00</span> - <span th:text="${schedule.endTime}">17:00</span>
+                                </p>
+                                <p th:unless="${schedule.isActive}" class="schedule-existing-inactive schedule-status-inactive">Tidak bekerja</p>
+                            </th:block>
+                        </th:block>
+                        <div th:if="${tuesdaySchedule == null or tuesdaySchedule.empty}">
+                            <p class="schedule-existing-title">Jadwal saat ini:</p>
+                            <p class="schedule-existing-none schedule-status-none">Belum diatur</p>
+                        </div>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+
+        <div class="schedule-day-card">
+            <div class="schedule-day-header">
+                <h3 class="schedule-day-title">Rabu</h3>
+            </div>
+            <div class="schedule-day-content">
+                <form method="post" action="/schedule/setup" class="schedule-form">
+                    <div class="schedule-form-check">
+                        <th:block th:with="wednesdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 3] : null}">
+                            <input type="checkbox" name="isActive" value="true" id="wednesday-active" class="schedule-form-checkbox"
+                                   th:checked="${wednesdaySchedule != null and !wednesdaySchedule.empty and wednesdaySchedule[0].isActive}">
+                            <label for="wednesday-active" class="schedule-form-check-label">Bekerja di hari Rabu</label>
+                        </th:block>
+                    </div>
+                    
+                    <div class="schedule-time-inputs">
+                        <div class="schedule-time-group">
+                            <label for="wednesday-start" class="schedule-time-label">Waktu Mulai</label>
+                            <th:block th:with="wednesdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 3] : null}">
+                                <input type="time" name="startTime" id="wednesday-start" class="schedule-time-input"
+                                       th:value="${wednesdaySchedule != null and !wednesdaySchedule.empty and wednesdaySchedule[0].startTime != null ? wednesdaySchedule[0].startTime : '08:00'}">
+                            </th:block>
+                        </div>
+                        <div class="schedule-time-group">
+                            <label for="wednesday-end" class="schedule-time-label">Waktu Selesai</label>
+                            <th:block th:with="wednesdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 3] : null}">
+                                <input type="time" name="endTime" id="wednesday-end" class="schedule-time-input"
+                                       th:value="${wednesdaySchedule != null and !wednesdaySchedule.empty and wednesdaySchedule[0].endTime != null ? wednesdaySchedule[0].endTime : '17:00'}">
+                            </th:block>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="schedule-btn-primary">
+                        <svg class="schedule-btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Simpan Rabu
+                    </button>
+
+                    <input type="hidden" name="dayOfWeek" value="3">
+                </form>
+                
+                <div class="schedule-existing-info">
+                    <th:block th:with="wednesdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 3] : null}">
+                        <th:block th:if="${wednesdaySchedule != null and !wednesdaySchedule.empty}">
+                            <th:block th:each="schedule : ${wednesdaySchedule}">
+                                <p class="schedule-existing-title">Jadwal saat ini:</p>
+                                <p th:if="${schedule.isActive}" class="schedule-existing-time schedule-status-active">
+                                   <span th:text="${schedule.startTime}">08:00</span> - <span th:text="${schedule.endTime}">17:00</span>
+                                </p>
+                                <p th:unless="${schedule.isActive}" class="schedule-existing-inactive schedule-status-inactive">Tidak bekerja</p>
+                            </th:block>
+                        </th:block>
+                        <div th:if="${wednesdaySchedule == null or wednesdaySchedule.empty}">
+                            <p class="schedule-existing-title">Jadwal saat ini:</p>
+                            <p class="schedule-existing-none schedule-status-none">Belum diatur</p>
+                        </div>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+
+        <div class="schedule-day-card">
+            <div class="schedule-day-header">
+                <h3 class="schedule-day-title">Kamis</h3>
+            </div>
+            <div class="schedule-day-content">
+                <form method="post" action="/schedule/setup" class="schedule-form">
+                    <div class="schedule-form-check">
+                        <th:block th:with="thursdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 4] : null}">
+                            <input type="checkbox" name="isActive" value="true" id="thursday-active" class="schedule-form-checkbox"
+                                   th:checked="${thursdaySchedule != null and !thursdaySchedule.empty and thursdaySchedule[0].isActive}">
+                            <label for="thursday-active" class="schedule-form-check-label">Bekerja di hari Kamis</label>
+                        </th:block>
+                    </div>
+                    
+                    <div class="schedule-time-inputs">
+                        <div class="schedule-time-group">
+                            <label for="thursday-start" class="schedule-time-label">Waktu Mulai</label>
+                            <th:block th:with="thursdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 4] : null}">
+                                <input type="time" name="startTime" id="thursday-start" class="schedule-time-input"
+                                       th:value="${thursdaySchedule != null and !thursdaySchedule.empty and thursdaySchedule[0].startTime != null ? thursdaySchedule[0].startTime : '08:00'}">
+                            </th:block>
+                        </div>
+                        <div class="schedule-time-group">
+                            <label for="thursday-end" class="schedule-time-label">Waktu Selesai</label>
+                            <th:block th:with="thursdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 4] : null}">
+                                <input type="time" name="endTime" id="thursday-end" class="schedule-time-input"
+                                       th:value="${thursdaySchedule != null and !thursdaySchedule.empty and thursdaySchedule[0].endTime != null ? thursdaySchedule[0].endTime : '17:00'}">
+                            </th:block>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="schedule-btn-primary">
+                        <svg class="schedule-btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Simpan Kamis
+                    </button>
+
+                    <input type="hidden" name="dayOfWeek" value="4">
+                </form>
+                
+                <div class="schedule-existing-info">
+                    <th:block th:with="thursdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 4] : null}">
+                        <th:block th:if="${thursdaySchedule != null and !thursdaySchedule.empty}">
+                            <th:block th:each="schedule : ${thursdaySchedule}">
+                                <p class="schedule-existing-title">Jadwal saat ini:</p>
+                                <p th:if="${schedule.isActive}" class="schedule-existing-time schedule-status-active">
+                                   <span th:text="${schedule.startTime}">08:00</span> - <span th:text="${schedule.endTime}">17:00</span>
+                                </p>
+                                <p th:unless="${schedule.isActive}" class="schedule-existing-inactive schedule-status-inactive">Tidak bekerja</p>
+                            </th:block>
+                        </th:block>
+                        <div th:if="${thursdaySchedule == null or thursdaySchedule.empty}">
+                            <p class="schedule-existing-title">Jadwal saat ini:</p>
+                            <p class="schedule-existing-none schedule-status-none">Belum diatur</p>
+                        </div>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+
+        <div class="schedule-day-card">
+            <div class="schedule-day-header">
+                <h3 class="schedule-day-title">Jumat</h3>
+            </div>
+            <div class="schedule-day-content">
+                <form method="post" action="/schedule/setup" class="schedule-form">
+                    <div class="schedule-form-check">
+                        <th:block th:with="fridaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 5] : null}">
+                            <input type="checkbox" name="isActive" value="true" id="friday-active" class="schedule-form-checkbox"
+                                   th:checked="${fridaySchedule != null and !fridaySchedule.empty and fridaySchedule[0].isActive}">
+                            <label for="friday-active" class="schedule-form-check-label">Bekerja di hari Jumat</label>
+                        </th:block>
+                    </div>
+                    
+                    <div class="schedule-time-inputs">
+                        <div class="schedule-time-group">
+                            <label for="friday-start" class="schedule-time-label">Waktu Mulai</label>
+                            <th:block th:with="fridaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 5] : null}">
+                                <input type="time" name="startTime" id="friday-start" class="schedule-time-input"
+                                       th:value="${fridaySchedule != null and !fridaySchedule.empty and fridaySchedule[0].startTime != null ? fridaySchedule[0].startTime : '08:00'}">
+                            </th:block>
+                        </div>
+                        <div class="schedule-time-group">
+                            <label for="friday-end" class="schedule-time-label">Waktu Selesai</label>
+                            <th:block th:with="fridaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 5] : null}">
+                                <input type="time" name="endTime" id="friday-end" class="schedule-time-input"
+                                       th:value="${fridaySchedule != null and !fridaySchedule.empty and fridaySchedule[0].endTime != null ? fridaySchedule[0].endTime : '17:00'}">
+                            </th:block>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="schedule-btn-primary">
+                        <svg class="schedule-btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Simpan Jumat
+                    </button>
+
+                    <input type="hidden" name="dayOfWeek" value="5">
+                </form>
+                
+                <div class="schedule-existing-info">
+                    <th:block th:with="fridaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 5] : null}">
+                        <th:block th:if="${fridaySchedule != null and !fridaySchedule.empty}">
+                            <th:block th:each="schedule : ${fridaySchedule}">
+                                <p class="schedule-existing-title">Jadwal saat ini:</p>
+                                <p th:if="${schedule.isActive}" class="schedule-existing-time schedule-status-active">
+                                   <span th:text="${schedule.startTime}">08:00</span> - <span th:text="${schedule.endTime}">17:00</span>
+                                </p>
+                                <p th:unless="${schedule.isActive}" class="schedule-existing-inactive schedule-status-inactive">Tidak bekerja</p>
+                            </th:block>
+                        </th:block>
+                        <div th:if="${fridaySchedule == null or fridaySchedule.empty}">
+                            <p class="schedule-existing-title">Jadwal saat ini:</p>
+                            <p class="schedule-existing-none schedule-status-none">Belum diatur</p>
+                        </div>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+
+        <div class="schedule-day-card">
+            <div class="schedule-day-header">
+                <h3 class="schedule-day-title">Sabtu</h3>
+            </div>
+            <div class="schedule-day-content">
+                <form method="post" action="/schedule/setup" class="schedule-form">
+                    <div class="schedule-form-check">
+                        <th:block th:with="saturdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 6] : null}">
+                            <input type="checkbox" name="isActive" value="true" id="saturday-active" class="schedule-form-checkbox"
+                                   th:checked="${saturdaySchedule != null and !saturdaySchedule.empty and saturdaySchedule[0].isActive}">
+                            <label for="saturday-active" class="schedule-form-check-label">Bekerja di hari Sabtu</label>
+                        </th:block>
+                    </div>
+                    
+                    <div class="schedule-time-inputs">
+                        <div class="schedule-time-group">
+                            <label for="saturday-start" class="schedule-time-label">Waktu Mulai</label>
+                            <th:block th:with="saturdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 6] : null}">
+                                <input type="time" name="startTime" id="saturday-start" class="schedule-time-input"
+                                       th:value="${saturdaySchedule != null and !saturdaySchedule.empty and saturdaySchedule[0].startTime != null ? saturdaySchedule[0].startTime : '08:00'}">
+                            </th:block>
+                        </div>
+                        <div class="schedule-time-group">
+                            <label for="saturday-end" class="schedule-time-label">Waktu Selesai</label>
+                            <th:block th:with="saturdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 6] : null}">
+                                <input type="time" name="endTime" id="saturday-end" class="schedule-time-input"
+                                       th:value="${saturdaySchedule != null and !saturdaySchedule.empty and saturdaySchedule[0].endTime != null ? saturdaySchedule[0].endTime : '17:00'}">
+                            </th:block>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="schedule-btn-primary">
+                        <svg class="schedule-btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Simpan Sabtu
+                    </button>
+
+                    <input type="hidden" name="dayOfWeek" value="6">
+                </form>
+                
+                <div class="schedule-existing-info">
+                    <th:block th:with="saturdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 6] : null}">
+                        <th:block th:if="${saturdaySchedule != null and !saturdaySchedule.empty}">
+                            <th:block th:each="schedule : ${saturdaySchedule}">
+                                <p class="schedule-existing-title">Jadwal saat ini:</p>
+                                <p th:if="${schedule.isActive}" class="schedule-existing-time schedule-status-active">
+                                   <span th:text="${schedule.startTime}">08:00</span> - <span th:text="${schedule.endTime}">17:00</span>
+                                </p>
+                                <p th:unless="${schedule.isActive}" class="schedule-existing-inactive schedule-status-inactive">Tidak bekerja</p>
+                            </th:block>
+                        </th:block>
+                        <div th:if="${saturdaySchedule == null or saturdaySchedule.empty}">
+                            <p class="schedule-existing-title">Jadwal saat ini:</p>
+                            <p class="schedule-existing-none schedule-status-none">Belum diatur</p>
+                        </div>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+
+        <div class="schedule-day-card">
+            <div class="schedule-day-header">
+                <h3 class="schedule-day-title">Minggu</h3>
+            </div>
+            <div class="schedule-day-content">
+                <form method="post" action="/schedule/setup" class="schedule-form">
+                    <div class="schedule-form-check">
+                        <th:block th:with="sundaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 7] : null}">
+                            <input type="checkbox" name="isActive" value="true" id="sunday-active" class="schedule-form-checkbox"
+                                   th:checked="${sundaySchedule != null and !sundaySchedule.empty and sundaySchedule[0].isActive}">
+                            <label for="sunday-active" class="schedule-form-check-label">Bekerja di hari Minggu</label>
+                        </th:block>
+                    </div>
+                    
+                    <div class="schedule-time-inputs">
+                        <div class="schedule-time-group">
+                            <label for="sunday-start" class="schedule-time-label">Waktu Mulai</label>
+                            <th:block th:with="sundaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 7] : null}">
+                                <input type="time" name="startTime" id="sunday-start" class="schedule-time-input"
+                                       th:value="${sundaySchedule != null and !sundaySchedule.empty and sundaySchedule[0].startTime != null ? sundaySchedule[0].startTime : '08:00'}">
+                            </th:block>
+                        </div>
+                        <div class="schedule-time-group">
+                            <label for="sunday-end" class="schedule-time-label">Waktu Selesai</label>
+                            <th:block th:with="sundaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 7] : null}">
+                                <input type="time" name="endTime" id="sunday-end" class="schedule-time-input"
+                                       th:value="${sundaySchedule != null and !sundaySchedule.empty and sundaySchedule[0].endTime != null ? sundaySchedule[0].endTime : '17:00'}">
+                            </th:block>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="schedule-btn-primary">
+                        <svg class="schedule-btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Simpan Minggu
+                    </button>
+
+                    <input type="hidden" name="dayOfWeek" value="7">
+                </form>
+                
+                <div class="schedule-existing-info">
+                    <th:block th:with="sundaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 7] : null}">
+                        <th:block th:if="${sundaySchedule != null and !sundaySchedule.empty}">
+                            <th:block th:each="schedule : ${sundaySchedule}">
+                                <p class="schedule-existing-title">Jadwal saat ini:</p>
+                                <p th:if="${schedule.isActive}" class="schedule-existing-time schedule-status-active">
+                                   <span th:text="${schedule.startTime}">08:00</span> - <span th:text="${schedule.endTime}">17:00</span>
+                                </p>
+                                <p th:unless="${schedule.isActive}" class="schedule-existing-inactive schedule-status-inactive">Tidak bekerja</p>
+                            </th:block>
+                        </th:block>
+                        <div th:if="${sundaySchedule == null or sundaySchedule.empty}">
+                            <p class="schedule-existing-title">Jadwal saat ini:</p>
+                            <p class="schedule-existing-none schedule-status-none">Belum diatur</p>
+                        </div>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+
+        </div>
+
+        <div class="schedule-save-all-container">
+          <form method="post" action="/schedule/setup/save-all" id="save-all-form">
+            <th:block th:with="mondaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 1] : null}">
+              <input type="hidden" name="day1_isActive" th:value="${mondaySchedule != null and !mondaySchedule.empty and mondaySchedule[0].isActive}">
+              <input type="hidden" name="day1_startTime" th:value="${mondaySchedule != null and !mondaySchedule.empty and mondaySchedule[0].startTime != null ? mondaySchedule[0].startTime : ''}">
+              <input type="hidden" name="day1_endTime" th:value="${mondaySchedule != null and !mondaySchedule.empty and mondaySchedule[0].endTime != null ? mondaySchedule[0].endTime : ''}">
+            </th:block>
+            
+            <th:block th:with="tuesdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 2] : null}">
+              <input type="hidden" name="day2_isActive" th:value="${tuesdaySchedule != null and !tuesdaySchedule.empty and tuesdaySchedule[0].isActive}">
+              <input type="hidden" name="day2_startTime" th:value="${tuesdaySchedule != null and !tuesdaySchedule.empty and tuesdaySchedule[0].startTime != null ? tuesdaySchedule[0].startTime : ''}">
+              <input type="hidden" name="day2_endTime" th:value="${tuesdaySchedule != null and !tuesdaySchedule.empty and tuesdaySchedule[0].endTime != null ? tuesdaySchedule[0].endTime : ''}">
+            </th:block>
+            
+            <th:block th:with="wednesdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 3] : null}">
+              <input type="hidden" name="day3_isActive" th:value="${wednesdaySchedule != null and !wednesdaySchedule.empty and wednesdaySchedule[0].isActive}">
+              <input type="hidden" name="day3_startTime" th:value="${wednesdaySchedule != null and !wednesdaySchedule.empty and wednesdaySchedule[0].startTime != null ? wednesdaySchedule[0].startTime : ''}">
+              <input type="hidden" name="day3_endTime" th:value="${wednesdaySchedule != null and !wednesdaySchedule.empty and wednesdaySchedule[0].endTime != null ? wednesdaySchedule[0].endTime : ''}">
+            </th:block>
+            
+            <th:block th:with="thursdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 4] : null}">
+              <input type="hidden" name="day4_isActive" th:value="${thursdaySchedule != null and !thursdaySchedule.empty and thursdaySchedule[0].isActive}">
+              <input type="hidden" name="day4_startTime" th:value="${thursdaySchedule != null and !thursdaySchedule.empty and thursdaySchedule[0].startTime != null ? thursdaySchedule[0].startTime : ''}">
+              <input type="hidden" name="day4_endTime" th:value="${thursdaySchedule != null and !thursdaySchedule.empty and thursdaySchedule[0].endTime != null ? thursdaySchedule[0].endTime : ''}">
+            </th:block>
+            
+            <th:block th:with="fridaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 5] : null}">
+              <input type="hidden" name="day5_isActive" th:value="${fridaySchedule != null and !fridaySchedule.empty and fridaySchedule[0].isActive}">
+              <input type="hidden" name="day5_startTime" th:value="${fridaySchedule != null and !fridaySchedule.empty and fridaySchedule[0].startTime != null ? fridaySchedule[0].startTime : ''}">
+              <input type="hidden" name="day5_endTime" th:value="${fridaySchedule != null and !fridaySchedule.empty and fridaySchedule[0].endTime != null ? fridaySchedule[0].endTime : ''}">
+            </th:block>
+            
+            <th:block th:with="saturdaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 6] : null}">
+              <input type="hidden" name="day6_isActive" th:value="${saturdaySchedule != null and !saturdaySchedule.empty and saturdaySchedule[0].isActive}">
+              <input type="hidden" name="day6_startTime" th:value="${saturdaySchedule != null and !saturdaySchedule.empty and saturdaySchedule[0].startTime != null ? saturdaySchedule[0].startTime : ''}">
+              <input type="hidden" name="day6_endTime" th:value="${saturdaySchedule != null and !saturdaySchedule.empty and saturdaySchedule[0].endTime != null ? saturdaySchedule[0].endTime : ''}">
+            </th:block>
+            
+            <th:block th:with="sundaySchedule=${weeklySchedule != null ? weeklySchedule.?[dayOfWeek == 7] : null}">
+              <input type="hidden" name="day7_isActive" th:value="${sundaySchedule != null and !sundaySchedule.empty and sundaySchedule[0].isActive}">
+              <input type="hidden" name="day7_startTime" th:value="${sundaySchedule != null and !sundaySchedule.empty and sundaySchedule[0].startTime != null ? sundaySchedule[0].startTime : ''}">
+              <input type="hidden" name="day7_endTime" th:value="${sundaySchedule != null and !sundaySchedule.empty and sundaySchedule[0].endTime != null ? sundaySchedule[0].endTime : ''}">
+            </th:block>
+            
+            <button type="submit" class="schedule-save-all-btn">
+              <svg class="schedule-btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+              </svg>
+              Simpan Jadwal Semua Hari
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <th:block id="page-scripts">
+    <script th:src="@{/js/schedule.js}"></script>
+  </th:block>
+</html>
+

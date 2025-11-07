@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/dashboard-layout :: dashboardLayout(
+                pageTitle='Profil Pengguna - VetCare',
+                sidebarFragment=${isOwner} ? ~{fragments/sidebar-owner :: ownerSidebar} : ~{fragments/sidebar-vet :: vetSidebar},
+                pageContent=~{:: #content},
+                pageSpecificStyles=~{:: #page-styles},
+                pageSpecificScripts=~{:: #page-scripts}
+              )}"
+>
+  <th:block id="page-styles"> </th:block>
+
+  <div id="content">
+    <div class="profile-dashboard">
+      <div class="profile-dashboard-container">
+        <div class="profile-welcome-card">
+          <div class="profile-welcome-header">
+            <div>
+              <h1 class="profile-welcome-title">Profil Pengguna</h1>
+              <p class="profile-welcome-subtitle">
+                Kelola informasi profil dan pengaturan akun Anda
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div th:if="${message}" class="profile-alert-success" role="alert">
+          <svg
+            class="profile-alert-icon"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M5 13l4 4L19 7"
+            ></path>
+          </svg>
+          <span th:text="${message}"></span>
+        </div>
+        <div th:if="${error}" class="profile-alert-danger" role="alert">
+          <svg
+            class="profile-alert-icon"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.924-.833-2.464 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z"
+            ></path>
+          </svg>
+          <span th:text="${error}"></span>
+        </div>
+
+        <div class="profile-user-info-card">
+          <div class="profile-user-info-container">
+            <div class="profile-user-avatar">
+              <span
+                th:text="${#strings.substring(user.name, 0, 1).toUpperCase()}"
+                >;</span
+              >
+            </div>
+            <div class="profile-user-details">
+              <h2 th:text="${user.name}">Nama Pengguna</h2>
+              <p class="profile-user-email" th:text="${user.email}">
+                email@example.com
+              </p>
+              <p th:if="${isVeterinarian}" class="profile-user-role">
+                Veterinarian
+              </p>
+              <p th:if="${isOwner}" class="profile-user-role">Pemilik Hewan</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-content-container">
+          <div class="profile-tab-nav">
+            <a
+              href="#"
+              class="active"
+              onclick="showTab('account-settings');return false;"
+              >Pengaturan Akun</a
+            >
+            <a href="#" onclick="showTab('danger-zone');return false;"
+              >Zona Berbahaya</a
+            >
+          </div>
+
+          <div id="account-settings" class="profile-tab-content">
+            <div class="profile-section">
+              <div class="profile-section-header">
+                <h3 class="profile-section-title">Ubah Password</h3>
+              </div>
+              <div class="profile-section-content">
+                <div th:if="${passwordSuccess}" class="profile-alert-success">
+                  <svg
+                    class="profile-alert-icon"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M5 13l4 4L19 7"
+                    ></path>
+                  </svg>
+                  <span th:text="${passwordSuccess}"></span>
+                </div>
+                <div th:if="${passwordError}" class="profile-alert-danger">
+                  <svg
+                    class="profile-alert-icon"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.924-.833-2.464 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z"
+                    ></path>
+                  </svg>
+                  <span th:text="${passwordError}"></span>
+                </div>
+
+                <form
+                  th:action="@{/profile/password}"
+                  method="post"
+                  class="profile-form"
+                >
+                  <div class="profile-form-section">
+                    <div class="profile-form-group">
+                      <label
+                        for="currentPassword"
+                        class="profile-form-label required"
+                        >Password Saat Ini</label
+                      >
+                      <input
+                        type="password"
+                        name="currentPassword"
+                        id="currentPassword"
+                        class="profile-form-input"
+                        placeholder="Masukkan password saat ini"
+                        required
+                      />
+                    </div>
+                    <div class="profile-form-group">
+                      <label
+                        for="newPassword"
+                        class="profile-form-label required"
+                        >Password Baru</label
+                      >
+                      <input
+                        type="password"
+                        name="newPassword"
+                        id="newPassword"
+                        class="profile-form-input"
+                        placeholder="Masukkan password baru (minimal 6 karakter)"
+                        required
+                        minlength="6"
+                      />
+                    </div>
+                    <div class="profile-form-group">
+                      <label
+                        for="confirmPassword"
+                        class="profile-form-label required"
+                        >Konfirmasi Password Baru</label
+                      >
+                      <input
+                        type="password"
+                        name="confirmPassword"
+                        id="confirmPassword"
+                        class="profile-form-input"
+                        placeholder="Konfirmasi password baru"
+                        required
+                        minlength="6"
+                      />
+                    </div>
+                  </div>
+                  <div class="profile-form-actions">
+                    <button type="submit" class="profile-btn-primary">
+                      <svg
+                        class="profile-btn-icon"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M5 13l4 4L19 7"
+                        ></path>
+                      </svg>
+                      Ubah Password
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="profile-section">
+              <div class="profile-section-header">
+                <h3 class="profile-section-title">Ubah Email</h3>
+              </div>
+              <div class="profile-section-content">
+                <div th:if="${emailSuccess}" class="profile-alert-success">
+                  <svg
+                    class="profile-alert-icon"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M5 13l4 4L19 7"
+                    ></path>
+                  </svg>
+                  <span th:text="${emailSuccess}"></span>
+                </div>
+                <div th:if="${emailError}" class="profile-alert-danger">
+                  <svg
+                    class="profile-alert-icon"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.924-.833-2.464 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z"
+                    ></path>
+                  </svg>
+                  <span th:text="${emailError}"></span>
+                </div>
+
+                <form
+                  th:action="@{/profile/email}"
+                  method="post"
+                  class="profile-form"
+                >
+                  <div class="profile-form-section">
+                    <div class="profile-form-group">
+                      <label for="password" class="profile-form-label required"
+                        >Password Saat Ini</label
+                      >
+                      <input
+                        type="password"
+                        name="password"
+                        id="password"
+                        class="profile-form-input"
+                        placeholder="Masukkan password untuk verifikasi"
+                        required
+                      />
+                    </div>
+                    <div class="profile-form-group">
+                      <label for="newEmail" class="profile-form-label required"
+                        >Email Baru</label
+                      >
+                      <input
+                        type="email"
+                        name="newEmail"
+                        id="newEmail"
+                        class="profile-form-input"
+                        placeholder="Masukkan alamat email baru"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div class="profile-form-actions">
+                    <button type="submit" class="profile-btn-primary">
+                      <svg
+                        class="profile-btn-icon"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M3 8l7.89 7.89a2 2 0 002.83 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                        ></path>
+                      </svg>
+                      Ubah Email
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div id="danger-zone" class="profile-tab-content hidden">
+            <div class="profile-section">
+              <div class="profile-section-header">
+                <h3 class="profile-section-title danger">Hapus Akun</h3>
+              </div>
+              <div class="profile-section-content">
+                <div class="profile-danger-box">
+                  <p class="profile-danger-text">
+                    Setelah akun Anda dihapus, semua sumber daya dan data Anda
+                    akan dihapus secara permanen. Sebelum menghapus akun Anda,
+                    harap unduh data atau informasi yang ingin Anda pertahankan.
+                  </p>
+                  <div class="profile-form-actions">
+                    <button
+                      id="deleteAccountBtn"
+                      class="profile-btn-primary danger"
+                    >
+                      <svg
+                        class="profile-btn-icon"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                        ></path>
+                      </svg>
+                      Hapus Akun
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="confirmationDialog" class="profile-modal-overlay hidden">
+      <div class="profile-modal">
+        <h3 class="profile-modal-header">Konfirmasi Penghapusan Akun</h3>
+        <div class="profile-modal-content">
+          <p>
+            Apakah Anda yakin ingin menghapus akun Anda? Tindakan ini tidak
+            dapat dibatalkan dan semua data Anda akan dihapus.
+          </p>
+        </div>
+        <div class="profile-modal-footer">
+          <button id="cancelDelete" class="profile-btn-secondary">Batal</button>
+          <form id="deleteForm" th:action="@{/profile/delete}" method="post">
+            <button type="submit" class="profile-btn-primary danger">
+              <svg
+                class="profile-btn-icon"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                ></path>
+              </svg>
+              Ya, Hapus Akun
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <th:block id="page-scripts">
+    <script th:src="@{/js/profile.js}"></script>
+  </th:block>
+</html>
